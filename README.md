@@ -83,7 +83,7 @@ IBGE, Censo Demográfico 2022: Quilombolas (2024), Tabelas de resultado 12 e 13;
 
 ROMAN, Luiz Henrique Dias. **Painel de Saneamento Quilombola – Barra do Turvo (SP)**. Zenodo, 2026. DOI: https://doi.org/10.5281/zenodo.24598993.
 
-Esse DOI reúne todas as versões e aponta sempre para a mais recente. Para citar uma versão específica, use o DOI dela, que aparece na página do registro no Zenodo (a versão 1.0.0, de novembro de 2026, é https://doi.org/10.5281/zenodo.24598994).
+Esse DOI reúne todas as versões e aponta sempre para a mais recente. Para citar uma versão específica, use o DOI dela, que aparece na página do registro no Zenodo (a versão 1.0.0, de 27 de novembro de 2026, é https://doi.org/10.5281/zenodo.24598994; a versão 1.0.1, de 30 de novembro de 2026, é https://doi.org/10.5281/zenodo.24670644).
 
 ## Licença
 
