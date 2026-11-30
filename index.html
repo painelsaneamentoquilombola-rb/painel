@@ -50,6 +50,8 @@ button:focus-visible,select:focus-visible,.row:focus-visible,summary:focus-visib
 .kpi .l{font-size:13px;color:var(--muted)}
 .kpi .v{font-family:var(--display);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
 .kpi .n{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.kpi.big .v{font-size:48px;line-height:1.05;margin:6px 0 2px}
+.filtro{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px}.filtro label{font-size:13px;color:var(--muted)}.filtro select{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}.filtro .nota{font-size:12.5px;color:var(--muted)}
 .kpi .v small{font-size:15px;font-weight:500;color:var(--muted);margin-left:4px}
 .kpi .d{font-size:13px;line-height:1.4}
 .kpi .s{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:4px;padding-top:6px;border-top:1px solid var(--line)}
@@ -293,6 +295,7 @@ body.fs-on{overflow:hidden}
     <button type="button" class="tema" id="tema" aria-pressed="false"></button>
   </header>
 
+  <div class="filtro"><label for="f-mun">Município</label><select id="f-mun" aria-describedby="f-mun-nota"><option value="Barra do Turvo" selected>Barra do Turvo</option></select><span class="nota" id="f-mun-nota">Os demais municípios da UGRHI 11 com quilombos entram quando houver dados por comunidade; aí será possível comparar os municípios.</span></div>
   <section class="kpis" id="kpis" aria-label="Indicadores-resumo"></section>
 
   <section class="mapa" id="mapa" aria-label="Mapa dos territórios e ficha da comunidade">
@@ -548,7 +551,7 @@ function kpis(){
   const lixNo=soma("lixo",p=>p[2]==="no");
   const fam=data.reduce((s,d)=>s+d.fam,0);
   const CENSO="Fonte: IBGE, Censo 2022 (declarado pelo morador)";
-  const box=(l,v,de,d,src)=>`<div class="kpi"><span class="l">${l}</span><span class="v">${v}${de?`<small>${de}</small>`:""}</span><span class="d">${d}</span>${src?`<span class="s">${src}</span>`:""}</div>`;
+  const box=(l,v,de,d,src)=>`<div class="kpi big"><span class="l">${l}</span><span class="v">${v}${de?`<small>${de}</small>`:""}</span><span class="d">${d}</span>${src?`<span class="s">${src}</span>`:""}</div>`;
   const pctTxt=v=>pct(v/dom*100,0);
   const gauge=(l,v,cls,d,src)=>{const p=Math.max(0,Math.min(100,v/dom*100));
     return `<div class="kpi"><span class="l">${l}</span>
@@ -834,6 +837,7 @@ const NOME_MUN={'Itaoca':'Itaóca'};let munSel=null;
 const munList=document.getElementById('munlist'),munTg=document.getElementById('mun-tg');
 const munLimpa=()=>{if(munSel){map.removeLayer(munSel);munSel=null;}munList.querySelectorAll('button').forEach(x=>x.classList.remove('on'));};
 munTg.onclick=()=>{const ab=munList.hidden;if(!ab)munLimpa();munList.hidden=!ab;munTg.setAttribute('aria-expanded',ab);munTg.textContent=ab?'Ir para um município ▴':'Ir para um município ▾';};
+{const sel=document.getElementById('f-mun');GEO.municipios.features.map(f=>NOME_MUN[f.properties.municipio]||f.properties.municipio).filter(n=>n!=='Barra do Turvo').sort((a,b)=>a.localeCompare(b,'pt')).forEach(n=>{const o=document.createElement('option');o.value=n;o.textContent=n+' (sem dados ainda)';o.disabled=true;sel.appendChild(o);});}
 GEO.municipios.features.slice().sort((a,b)=>a.properties.municipio.localeCompare(b.properties.municipio,'pt')).forEach(f=>{
   const n=NOME_MUN[f.properties.municipio]||f.properties.municipio,q=f.properties.quilombos,bt=document.createElement('button');bt.type='button';
   bt.innerHTML=`${n} <small>(${q})</small>`;bt.title=`${n}: ${q} território${q>1?'s':''} quilombola${q>1?'s':''} (ITESP)`;
