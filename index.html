@@ -565,9 +565,9 @@ function detail(){
   const chips=`<div class="chips">${d.rds==="sim"?'<span class="chip rds">Dentro da RDS Quilombos</span>':d.rds==="parcial"?'<span class="chip rds">Parcialmente na RDS Quilombos</span>':'<span class="chip">Fora da RDS</span>'}${d.ibge?`<span class="chip">IBGE: ${d.ibge}</span>`:'<span class="chip">Sem dado no Censo 2022</span>'}${d.ibge==="Titulado"?'<span class="chip warn">ITESP não registra titulação</span>':""}</div>`;
   let leit="";
   if(d.dom){
-    const lin=["agua","esgoto"].flatMap(f=>B[d.id][f].map((p,i)=>`<tr>${i?"":`<td rowspan="${B[d.id][f].length}">${f==="agua"?"Água":"Esgoto"}</td>`}<td>${p[0]}</td><td class="n">${p[1]}</td><td>${pill(p[2])}</td></tr>`)).join("");
+    const lin=["agua","esgoto"].flatMap(f=>B[d.id][f].map((p,i)=>`<tr>${i?"":`<td rowspan="${B[d.id][f].length}">${f==="agua"?"Água":"Esgoto"}</td>`}<td>${p[0]}</td><td class="n">${p[1]}</td></tr>`)).join("");
     leit=`<div><div class="eyebrow" style="margin-bottom:6px">O que o Censo 2022 registrou nos ${d.dom} domicílios</div>
-      <div style="overflow-x:auto"><table class="mini"><thead><tr><th>Componente</th><th>Atendimento declarado</th><th>Domicílios</th><th>PNSR</th></tr></thead>
+      <div style="overflow-x:auto"><table class="mini"><thead><tr><th>Componente</th><th>Atendimento declarado</th><th>Domicílios</th></tr></thead>
       <tbody>${lin}</tbody></table></div>
       <p class="note" style="margin-top:8px">O Censo é a única fonte oficial que chega ao território. SINISA, ODS 6 e contrato informam o município ou a zona rural como um todo: veja o <a href="#mun-h" style="color:var(--brand)">contexto do município</a>.</p></div>`;
   }
