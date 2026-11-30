@@ -50,6 +50,10 @@ button:focus-visible,select:focus-visible,.row:focus-visible,summary:focus-visib
 .kpi .l{font-size:13px;color:var(--muted)}
 .kpi .v{font-family:var(--display);font-size:28px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.15}
 .kpi .n{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.kpi .v small{font-size:15px;font-weight:500;color:var(--muted);margin-left:4px}
+.kpi .d{font-size:13px;line-height:1.4}
+.kpi .s{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:4px;padding-top:6px;border-top:1px solid var(--line)}
+.kpi:has(.s){grid-template-rows:auto auto 1fr auto}.kpi .s{align-self:end}
 .bar{height:6px;border-radius:3px;background:var(--nd-bg);overflow:hidden;display:flex}
 .bar i{display:block;height:100%}
 .main{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:start}
@@ -534,18 +538,21 @@ try{const s=localStorage.getItem("sq-sel");if(s&&data.some(d=>d.id===s))sel=s;}c
 function kpis(){
   const com=data.filter(d=>d.dom);
   const dom=com.reduce((s,d)=>s+d.dom,0);
-  const tot=(f,k)=>com.reduce((s,d)=>s+B[d.id][f].filter(p=>k.includes(p[2])).reduce((a,p)=>a+p[1],0),0);
-  const esgDef=tot("esgoto",["pr","no"]),esgAv=tot("esgoto",["av"]);
-  const lixNo=tot("lixo",["no"]),agAv=tot("agua",["av"]),agDef=tot("agua",["pr","no"]);
+  const soma=(f,ok)=>com.reduce((s,d)=>s+B[d.id][f].filter(ok).reduce((a,p)=>a+p[1],0),0);
+  const rede=soma("agua",p=>p[0].startsWith("Rede"));
+  const propria=soma("agua",p=>p[2]==="av"&&!p[0].startsWith("Rede"));
+  const aguaOutra=soma("agua",p=>p[2]==="pr"||p[2]==="no");
+  const esgDef=soma("esgoto",p=>p[2]==="pr"||p[2]==="no"), esgConf=soma("esgoto",p=>p[2]==="av");
+  const lixNo=soma("lixo",p=>p[2]==="no");
   const fam=data.reduce((s,d)=>s+d.fam,0);
-  const seg=(a)=>`<div class="bar" aria-hidden="true">${a.map(([v,c])=>`<i style="width:${v/dom*100}%;background:${FILL[c]}"></i>`).join("")}</div>`;
-  const box=(l,v,bar,note)=>`<div class="kpi"><span class="l">${l}</span><span class="v">${v}</span>${bar||""}<span class="n">${note}</span></div>`;
+  const CENSO="Fonte: IBGE, Censo 2022 (declarado pelo morador)";
+  const box=(l,v,de,d,src)=>`<div class="kpi"><span class="l">${l}</span><span class="v">${v}${de?`<small>${de}</small>`:""}</span><span class="d">${d}</span>${src?`<span class="s">${src}</span>`:""}</div>`;
   document.getElementById("kpis").innerHTML=
-    box("Comunidades reconhecidas",data.length,null,`${fam} famílias (ITESP) · ${com.length} com dado censitário`)+
-    box("Domicílios quilombolas nos territórios",dom,null,"Censo 2022 · Ilhas não incluída")+
-    box("Esgoto em déficit PNSR",pct(esgDef/dom*100),seg([[esgAv,"av"],[esgDef,"pr"]]),`${esgDef} domicílios com fossa rudimentar ou pior`)+
-    box("Água a confirmar (potabilidade)",pct(agAv/dom*100),seg([[agAv,"av"],[agDef,"pr"]]),`${agDef} domicílios dependem de carro-pipa, chuva ou rio`)+
-    box("Lixo sem coleta",pct(lixNo/dom*100),seg([[dom-lixNo,"ok"],[lixNo,"no"]]),`${lixNo} domicílios queimam ou enterram`);
+    box("Comunidades reconhecidas",data.length,"",`${fam} famílias; ${com.length} com dados do Censo`,"Fonte: ITESP, 2026")+
+    box("Domicílios quilombolas nos territórios",dom,"",`Nos ${com.length} territórios recenseados; Ilhas foi reconhecida depois do Censo`,CENSO)+
+    box("Água nos domicílios",propria,`de ${dom}`,`com água canalizada de poço, nascente ou mina, sem informação de potabilidade. ${rede} ligado${rede===1?"":"s"} à rede; ${aguaOutra} dependem de carro-pipa, chuva ou rio`,CENSO)+
+    box("Esgoto em déficit (PNSR)",esgDef,`de ${dom}`,`com fossa rudimentar, vala, rio ou outra forma. ${esgConf} declararam rede ou fossa séptica, a confirmar na vistoria`,CENSO)+
+    box("Lixo sem coleta",lixNo,`de ${dom}`,`queimam, enterram ou dão outro destino ao lixo; ${dom-lixNo} têm coleta`,CENSO);
 }
 
 function grid(){
