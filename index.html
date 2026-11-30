@@ -52,6 +52,7 @@ button:focus-visible,select:focus-visible,.row:focus-visible,summary:focus-visib
 .kpi .n{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
 .kpi.big .v{font-size:48px;line-height:1.05;margin:6px 0 2px}
 .filtro{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:0 0 10px}.filtro label{font-size:13px;color:var(--muted)}.filtro select{font:inherit;font-size:14px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink)}.filtro .nota{font-size:12.5px;color:var(--muted)}
+.kpi .l{display:flex;align-items:flex-start;gap:7px;min-height:2.7em}.kpi .l svg{margin-top:1px}.kpi .l svg{flex:none;width:20px;height:20px;color:var(--brand);stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .kpi .v small{font-size:15px;font-weight:500;color:var(--muted);margin-left:4px}
 .kpi .d{font-size:13px;line-height:1.4}
 .kpi .s{font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:4px;padding-top:6px;border-top:1px solid var(--line)}
@@ -550,11 +551,17 @@ function kpis(){
   const esgDef=soma("esgoto",p=>p[2]==="pr"||p[2]==="no"), esgConf=soma("esgoto",p=>p[2]==="av");
   const lixNo=soma("lixo",p=>p[2]==="no");
   const fam=data.reduce((s,d)=>s+d.fam,0);
+  const IC={
+    com:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21v-7l4-3 4 3v7"/><path d="M13 21v-9l3-2.5 3 2.5v9"/><path d="M8 21v-3h2v3"/></svg>',
+    dom:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-5h4v5"/></svg>',
+    agua:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 6 7.2 6 10.5a6 6 0 0 1-12 0C6 10.2 9 7 12 3z"/><path d="M9.5 14.5a2.6 2.6 0 0 0 2.5 2.4"/></svg>',
+    esgoto:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7h9a4 4 0 0 1 4 4v1"/><path d="M3 11h7a2 2 0 0 1 2 2v0"/><path d="M12 13v2"/><path d="M16 12v3"/><path d="M10 15h8"/><path d="M14 18.5c0 1 .9 1.5 1.5 2.5.6-1 1.5-1.5 1.5-2.5a1.5 1.5 0 0 0-3 0z"/></svg>',
+    lixo:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>'};
   const CENSO="Fonte: IBGE, Censo 2022 (declarado pelo morador)";
-  const box=(l,v,de,d,src)=>`<div class="kpi big"><span class="l">${l}</span><span class="v">${v}${de?`<small>${de}</small>`:""}</span><span class="d">${d}</span>${src?`<span class="s">${src}</span>`:""}</div>`;
+  const box=(l,v,de,d,src,ic)=>`<div class="kpi big"><span class="l">${ic||""}${l}</span><span class="v">${v}${de?`<small>${de}</small>`:""}</span><span class="d">${d}</span>${src?`<span class="s">${src}</span>`:""}</div>`;
   const pctTxt=v=>pct(v/dom*100,0);
-  const gauge=(l,v,cls,d,src)=>{const p=Math.max(0,Math.min(100,v/dom*100));
-    return `<div class="kpi"><span class="l">${l}</span>
+  const gauge=(l,v,cls,d,src,ic)=>{const p=Math.max(0,Math.min(100,v/dom*100));
+    return `<div class="kpi"><span class="l">${ic||""}${l}</span>
     <svg class="g" viewBox="0 0 120 70" role="img" aria-label="${pctTxt(v)} dos ${dom} domicílios">
       <path class="tr" d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke-width="11" stroke-linecap="round" pathLength="100"/>
       <path d="M10 62 A50 50 0 0 1 110 62" fill="none" stroke="${FILL[cls]}" stroke-width="11" stroke-linecap="round" pathLength="100" stroke-dasharray="${p.toFixed(1)} 100"/>
@@ -562,11 +569,11 @@ function kpis(){
     <span class="q"><b>${v}</b> de ${dom} domicílios</span>
     <span class="d">${d}</span>${src?`<span class="s">${src}</span>`:""}</div>`;};
   document.getElementById("kpis").innerHTML=
-    box("Comunidades reconhecidas",data.length,"",`${fam} famílias; ${com.length} com dados do Censo`,"Fonte: ITESP, 2026")+
-    box("Domicílios quilombolas nos territórios",dom,"",`Nos ${com.length} territórios recenseados; Ilhas foi reconhecida depois do Censo`,CENSO)+
-    gauge("Água de fonte própria canalizada",propria,"av",`poço, nascente ou mina, sem informação de potabilidade. ${rede} ligado${rede===1?"":"s"} à rede; ${aguaOutra} dependem de carro-pipa, chuva ou rio`,CENSO)+
-    gauge("Esgoto em déficit (PNSR)",esgDef,"pr",`fossa rudimentar, vala, rio ou outra forma. ${esgConf} declararam rede ou fossa séptica, a confirmar na vistoria`,CENSO)+
-    gauge("Lixo sem coleta",lixNo,"no",`queimam, enterram ou dão outro destino ao lixo; ${dom-lixNo} têm coleta`,CENSO);
+    box("Comunidades reconhecidas",data.length,"",`${fam} famílias; ${com.length} com dados do Censo`,"Fonte: ITESP, 2026",IC.com)+
+    box("Domicílios quilombolas nos territórios",dom,"",`Nos ${com.length} territórios recenseados; Ilhas foi reconhecida depois do Censo`,CENSO,IC.dom)+
+    gauge("Água de fonte própria",propria,"av",`canalizada de poço, nascente ou mina, sem informação de potabilidade. ${rede} ligado${rede===1?"":"s"} à rede; ${aguaOutra} dependem de carro-pipa, chuva ou rio`,CENSO,IC.agua)+
+    gauge("Esgoto em déficit (PNSR)",esgDef,"pr",`fossa rudimentar, vala, rio ou outra forma. ${esgConf} declararam rede ou fossa séptica, a confirmar na vistoria`,CENSO,IC.esgoto)+
+    gauge("Lixo sem coleta",lixNo,"no",`queimam, enterram ou dão outro destino ao lixo; ${dom-lixNo} têm coleta`,CENSO,IC.lixo);
 }
 
 function grid(){
